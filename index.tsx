@@ -6,19 +6,19 @@
 
 import "./styles.css";
 
+import { Button } from "@components/Button";
+import { Text } from "@components/Text";
 import { copyToClipboard } from "@utils/clipboard";
 import { Devs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { Guild, GuildMember } from "@vencord/discord-types";
 import { findComponentByCodeLazy } from "@webpack";
 import {
-    Button,
     FluxDispatcher,
     GuildMemberStore,
-    Text,
-    Toasts,
     UserProfileStore,
-    UserStore
+    UserStore,
+    showToast
 } from "@webpack/common";
 
 const SummaryItem = findComponentByCodeLazy("borderType", "showBorder", "hideDivider");
@@ -155,38 +155,26 @@ export default definePlugin({
             try {
                 const clip = await navigator.clipboard.readText();
                 if (!clip) {
-                    Toasts.show({
-                        message: "Clipboard is empty",
-                        type: Toasts.Type.FAILURE,
-                        id: Toasts.genId(),
-                    });
+                    showToast({ text: "Clipboard is empty", variant: "critical" });
                     return;
                 }
                 const clipboardProfile: SavedProfile = JSON.parse(clip);
 
                 if (!("nick" in clipboardProfile)) {
-                    Toasts.show({
-                        message: "Data is not in correct format",
-                        type: Toasts.Type.FAILURE,
-                        id: Toasts.genId(),
-                    });
+                    showToast({ text: "Data is not in correct format", variant: "critical" });
                     return;
                 }
 
                 Object.assign(savedProfile, JSON.parse(clip));
                 paste();
             } catch (e) {
-                Toasts.show({
-                    message: `Failed to read clipboard data: ${e}`,
-                    type: Toasts.Type.FAILURE,
-                    id: Toasts.genId(),
-                });
+                showToast({ text: `Failed to read clipboard data: ${e}`, variant: "critical" });
             }
         };
 
             return <SummaryItem title="Server Profiles Toolbox" hideDivider={false} forcedDivider className="vc-server-profiles-toolbox">
             <div style={{ display: "flex", alignItems: "center", flexDirection: "column", gap: "5px" }}>
-                <Text variant="text-md/normal">
+                <Text size="md">
                     Use the following buttons to mange the currently selected server
                 </Text>
                 <div style={{ display: "flex", gap: "5px" }}>
